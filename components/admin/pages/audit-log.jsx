@@ -34,6 +34,7 @@ export default function AuditLog() {
       entry.entityType,
       entry.entityId,
       entry.actorEmail,
+      entry.actorName,
       entry.actorUid,
       entry.actorRole,
     ].some((value) => String(value || "").toLowerCase().includes(search.trim().toLowerCase())),
@@ -104,8 +105,11 @@ export default function AuditLog() {
                 </time>
               </div>
               <p className="mt-3 text-sm text-muted-foreground">
-                Actor: {entry.actorEmail || entry.actorUid || "System"}
+                Actor: <span className="font-medium text-foreground">{entry.actorName || entry.actorEmail || entry.actorUid || "System"}</span>
                 {entry.actorRole ? ` (${entry.actorRole})` : ""}
+              </p>
+              <p className="mt-1 break-all text-xs text-muted-foreground">
+                User ID: {entry.actorUid || "Unavailable"}
               </p>
               {describeChanges(entry.before) || describeChanges(entry.after) ? (
                 <div className="mt-3 grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">

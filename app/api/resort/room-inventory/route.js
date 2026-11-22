@@ -31,6 +31,7 @@ function actor(user) {
   return {
     ownerUid: user.ownerUid,
     actorUid: user.uid,
+    actorName: user.name,
     actorEmail: user.email,
     actorRole: user.staffRole,
   }

@@ -140,6 +140,7 @@ export async function GET(request) {
               writeResortAdminAudit(transaction, db, {
                 ownerUid: String(current.get("ownerUid")),
                 actorUid: "system:scheduled-reminders",
+                actorName: "Scheduled reminders",
                 actorEmail: "",
                 actorRole: "system",
                 action: `booking.${kind}-email-sent`,

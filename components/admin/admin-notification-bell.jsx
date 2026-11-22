@@ -123,6 +123,10 @@ export default function AdminNotificationBell({ onOpenAuditLog, onOpenLostAndFou
                     <div className="min-w-0">
                       <p className="font-semibold text-foreground">{notification.title || "Notification"}</p>
                       <p className="mt-1 text-sm text-muted-foreground">{notification.message || ""}</p>
+                      <p className="mt-1 break-all text-xs text-muted-foreground">
+                        By: <span className="font-medium">{notification.actorName || notification.actorUid || "Guest / system"}</span>
+                        {" · User ID: "}{notification.actorUid || "Unavailable"}
+                      </p>
                       <time className="mt-2 block text-xs text-muted-foreground" dateTime={notification.createdAt || undefined}>
                         {formatCreatedAt(notification.createdAt)}
                       </time>

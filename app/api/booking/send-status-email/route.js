@@ -131,6 +131,7 @@ export async function POST(request) {
         writeResortAdminAudit(transaction, db, {
           ownerUid: String(current.get("ownerUid") || authResult.user.ownerUid || authResult.user.uid),
           actorUid: authResult.user.uid,
+          actorName: authResult.user.name,
           actorEmail: authResult.user.email,
           actorRole: authResult.user.staffRole,
           action: "booking.confirmation-email-sent",

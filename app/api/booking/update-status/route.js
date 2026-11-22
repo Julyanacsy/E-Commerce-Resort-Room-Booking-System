@@ -122,6 +122,7 @@ export async function POST(request) {
         writeResortAdminEvent(transaction, db, {
           ownerUid,
           actorUid: authResult.user.uid,
+          actorName: authResult.user.name,
           actorEmail: authResult.user.email,
           actorRole: authResult.user.staffRole,
           action: status === "Cancelled" ? "booking.cancelled" : "booking.status-updated",

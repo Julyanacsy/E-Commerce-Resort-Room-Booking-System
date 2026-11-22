@@ -55,6 +55,7 @@ export async function POST(request) {
         writeResortAdminAudit(transaction, db, {
           ownerUid: String(current.get("ownerUid") || user.ownerUid || user.uid),
           actorUid: user.uid,
+          actorName: user.name,
           actorEmail: user.email,
           actorRole: user.staffRole,
           action: "booking.auto-completed",

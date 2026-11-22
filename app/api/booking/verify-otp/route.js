@@ -208,7 +208,8 @@ export async function POST(request) {
       if (ownerUid) {
         writeResortAdminEvent(transaction, db, {
           ownerUid,
-          actorUid: "guest",
+          actorUid: `guest:${bookingRef.id}`,
+          actorName: name,
           actorEmail: "",
           actorRole: "guest",
           action: "booking.created",

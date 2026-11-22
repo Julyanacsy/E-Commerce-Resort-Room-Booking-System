@@ -166,6 +166,7 @@ export async function POST(request) {
       const event = {
         ownerUid: user.ownerUid,
         actorUid: user.uid,
+        actorName: user.name,
         actorEmail: user.email,
         actorRole: user.staffRole,
         entityType: "booking",
@@ -186,6 +187,7 @@ export async function POST(request) {
       writeResortAdminNotification(transaction, db, {
         ...event,
         type: "payment.received",
+        actorName: user.name,
         title: "Payment received",
         message: `Cash payment of PHP ${totalPrice.toLocaleString("en-PH")} was recorded for walk-in booking ${bookingRef.id}.`,
         customerEmails: email ? [email] : [],

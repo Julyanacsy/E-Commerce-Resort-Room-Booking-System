@@ -202,6 +202,7 @@ export async function POST(request) {
           writeResortAdminEvent(transaction, db, {
             ownerUid,
             actorUid: authResult.user.uid,
+            actorName: authResult.user.name,
             actorEmail: authResult.user.email,
             actorRole: authResult.user.staffRole,
             action: "staff.invited",
@@ -256,6 +257,7 @@ export async function POST(request) {
         writeResortAdminAudit(transaction, db, {
           ownerUid,
           actorUid: authResult.user.uid,
+          actorName: authResult.user.name,
           actorEmail: authResult.user.email,
           actorRole: authResult.user.staffRole,
           action: "staff.revoked",
@@ -352,6 +354,7 @@ export async function POST(request) {
         writeResortAdminAudit(transaction, db, {
           ownerUid,
           actorUid: authResult.user.uid,
+          actorName: authResult.user.name,
           actorEmail: authResult.user.email,
           actorRole: authResult.user.staffRole,
           action: "staff.approved",

@@ -44,6 +44,7 @@ export async function PATCH(request) {
       writeResortAdminAudit(transaction, db, {
         ownerUid: authResult.user.ownerUid,
         actorUid: authResult.user.uid,
+        actorName: authResult.user.name,
         actorEmail: authResult.user.email,
         actorRole: authResult.user.staffRole,
         action: "staff-notification.mark-read",

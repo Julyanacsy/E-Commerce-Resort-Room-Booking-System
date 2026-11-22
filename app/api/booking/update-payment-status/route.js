@@ -135,6 +135,7 @@ export async function POST(request) {
       writeResortAdminEvent(transaction, db, {
         ownerUid: authResult.user.ownerUid,
         actorUid: authResult.user.uid,
+        actorName: authResult.user.name,
         actorEmail: authResult.user.email,
         actorRole: authResult.user.staffRole,
         action: action === "reject" ? "payment.rejected" : "payment.received",

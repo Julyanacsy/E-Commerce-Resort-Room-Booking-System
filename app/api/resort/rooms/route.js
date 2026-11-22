@@ -59,6 +59,7 @@ function auditActor(user, ownerUid) {
   return {
     ownerUid,
     actorUid: user.uid,
+    actorName: user.name,
     actorEmail: user.email,
     actorRole: user.staffRole,
   }

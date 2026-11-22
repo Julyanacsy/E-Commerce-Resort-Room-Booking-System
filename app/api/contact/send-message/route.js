@@ -54,7 +54,8 @@ export async function POST(request) {
         if (ownerUid) {
           writeResortAdminAudit(transaction, db, {
             ownerUid,
-            actorUid: "guest",
+            actorUid: `guest:${docRef.id}`,
+            actorName: name.trim(),
             actorEmail: "",
             actorRole: "guest",
             action: "contact-message.created",

@@ -42,6 +42,7 @@ export async function POST(request) {
   const actor = {
     ownerUid: uid,
     actorUid: uid,
+    actorName: String(decoded.name || email || uid).slice(0, 120),
     actorEmail: email,
     actorRole: "owner-applicant",
   }
@@ -84,6 +85,7 @@ export async function POST(request) {
           message: `${String(decoded.name || email).slice(0, 160)} submitted a resort owner application.`,
           ownerUid: uid,
           actorUid: uid,
+          actorName: actor.actorName,
         })
       })
       return Response.json({ success: true, alreadyApproved })
@@ -153,6 +155,7 @@ export async function POST(request) {
         resortId: uid,
         ownerUid: uid,
         actorUid: uid,
+        actorName: actor.actorName,
       })
     })
     return Response.json({ success: true })

@@ -121,6 +121,7 @@ test("audit records retain actor and safe change fields while excluding private 
     entityId: "booking-1",
     summary: "Payment recorded",
     actorUid: "staff-1",
+    actorName: "Alex Staff",
     actorEmail: "staff@example.com",
     actorRole: "finance",
     before: { paymentStatus: "proof_submitted", proofOfPaymentImage: "data:image/secret" },
@@ -129,6 +130,7 @@ test("audit records retain actor and safe change fields while excluding private 
 
   assert.equal(record.ownerUid, "resort-a")
   assert.equal(record.actorUid, "staff-1")
+  assert.equal(record.actorName, "Alex Staff")
   assert.deepEqual(record.before, { paymentStatus: "proof_submitted" })
   assert.deepEqual(record.after, { paymentStatus: "paid", paymentAmount: 1200 })
   assert.equal(record.outcome, "success")
@@ -143,11 +145,15 @@ test("admin notifications start unread and contain no guest payment evidence", (
     message: "A payment was recorded for booking booking-1.",
     entityType: "booking",
     entityId: "booking-1",
+    actorUid: "staff-1",
+    actorName: "Alex Staff",
     proofOfPaymentImage: "data:image/secret",
   })
 
   assert.equal(notification.read, false)
   assert.equal(notification.entityId, "booking-1")
+  assert.equal(notification.actorUid, "staff-1")
+  assert.equal(notification.actorName, "Alex Staff")
   assert.equal("proofOfPaymentImage" in notification, false)
 })
 
@@ -202,13 +208,19 @@ test("direct resort notifications inherit role audiences and queue only valid gu
     title: "Payment received",
     message: "A payment was recorded.",
     entityType: "booking",
+    actorUid: "staff-1",
+    actorName: "Alex Staff",
     customerEmails: ["guest@example.com", "not-an-email"],
   })
 
   const notification = writes.find(({ path }) => path.includes("adminNotifications"))
   const outbox = writes.find(({ path }) => path.startsWith("resortNotificationOutbox/"))
   assert.deepEqual(notification.data.audienceRoles, ["admin", "finance"])
+  assert.equal(notification.data.actorUid, "staff-1")
+  assert.equal(notification.data.actorName, "Alex Staff")
   assert.deepEqual(outbox.data.audienceRoles, ["admin", "finance"])
+  assert.equal(outbox.data.actorUid, "staff-1")
+  assert.equal(outbox.data.actorName, "Alex Staff")
   assert.deepEqual(outbox.data.customerEmails, ["guest@example.com"])
 })
 
@@ -245,4 +257,51 @@ test("audited resort transactions queue guest emails without storing them in aud
   const outbox = writes.find(({ path }) => path.startsWith("resortNotificationOutbox/"))
   assert.equal("emailRecipients" in audit.data, false)
   assert.deepEqual(outbox.data.customerEmails, ["guest@example.com"])
+})
+
+test("settings changes remain audit-only while important booking events notify their audience", () => {
+  const writes = []
+  let nextId = 0
+  const makeCollection = (path) => ({
+    doc(id = `generated-${++nextId}`) {
+      return {
+        id,
+        path: `${path}/${id}`,
+        collection(name) {
+          return makeCollection(`${path}/${id}/${name}`)
+        },
+      }
+    },
+  })
+  const db = { collection: (name) => makeCollection(name) }
+  const transaction = { create: (ref, data) => writes.push({ path: ref.path, data }) }
+  const actor = {
+    ownerUid: "resort-a",
+    actorUid: "owner-1",
+    actorEmail: "owner@example.com",
+    actorRole: "admin",
+  }
+
+  writeResortAdminAudit(transaction, db, {
+    ...actor,
+    action: "branding.update",
+    entityType: "branding",
+    entityId: "branding",
+    summary: "Resort branding was updated.",
+  })
+  writeResortAdminAudit(transaction, db, {
+    ...actor,
+    action: "booking.created",
+    entityType: "booking",
+    entityId: "booking-1",
+    summary: "A new guest booking was submitted.",
+  })
+
+  assert.equal(writes.filter(({ path }) => path.includes("auditLogs")).length, 2)
+  const notifications = writes.filter(({ path }) => path.includes("adminNotifications"))
+  assert.equal(notifications.length, 1)
+  assert.equal(notifications[0].data.type, "booking.created")
+  assert.deepEqual(notifications[0].data.audienceRoles, ["admin", "front-desk"])
+  const outbox = writes.filter(({ path }) => path.startsWith("resortNotificationOutbox/"))
+  assert.equal(outbox.length, 1)
 })

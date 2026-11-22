@@ -1,4 +1,5 @@
 import { writeResortAdminAudit } from "@/lib/resort-admin-events.mjs"
+import { getResortNotificationPolicy } from "@/lib/resort-notification-policy.mjs"
 import { FieldValue } from "firebase-admin/firestore"
 import {
   authenticateBookingAdmin,
@@ -33,12 +34,15 @@ export async function GET(request) {
         .limit(MAX_NOTIFICATION_PAGE_SIZE)
       if (cursor) pageQuery = pageQuery.startAfter(cursor)
       const page = await pageQuery.get()
-      notificationDocs.push(...(isOwner
-        ? page.docs
-        : page.docs.filter((item) => (
+      notificationDocs.push(...page.docs.filter((item) => {
+        const policy = getResortNotificationPolicy(item.get("type"), item.get("entityType"))
+        const hasNotificationAudience = !policy || policy.roles.length > 0
+        const canAccess = isOwner || (
           Array.isArray(item.get("audienceRoles"))
           && item.get("audienceRoles").includes(role)
-        ))))
+        )
+        return hasNotificationAudience && canAccess
+      }))
       cursor = page.docs.at(-1) || null
       hasMore = page.size === MAX_NOTIFICATION_PAGE_SIZE && Boolean(cursor)
     }
@@ -94,6 +98,7 @@ export async function PATCH(request) {
   const actor = {
     ownerUid,
     actorUid: authResult.user.uid,
+    actorName: authResult.user.name,
     actorEmail: authResult.user.email,
     actorRole: authResult.user.staffRole,
   }

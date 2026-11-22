@@ -154,6 +154,8 @@ export async function POST(request) {
         writeResortAdminNotification(transaction, db, {
           ownerUid,
           type: "lost-found-claim-message",
+          actorUid: `guest:${claimId}`,
+          actorName: String(claimSnapshot.get("name") || claimSnapshot.get("email") || "Guest"),
           title: "Guest replied to a Lost and Found claim",
           message: `A verified guest sent a new message about ${String(itemSnapshot.get("description") || "a found item").slice(0, 180)}.`,
           entityType: "lost-found-claim",
@@ -239,6 +241,8 @@ export async function POST(request) {
       writeResortAdminNotification(transaction, db, {
         ownerUid,
         type: "lost-found-claim",
+        actorUid: `guest:${claimRef.id}`,
+        actorName: body.claim.name.trim(),
         title: "New verified Lost and Found claim",
         message: `${body.claim.name.trim()} submitted a verified-stay claim for ${String(itemSnapshot.get("description") || "a found item").slice(0, 140)}.`,
         entityType: "lost-found-claim",
